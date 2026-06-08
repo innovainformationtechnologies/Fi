@@ -1,0 +1,245 @@
+<div class="expense_container">
+    <div class="card expense_body">
+		<h1 class="section-label">Calculate Your Monthly Budget</h1>
+		<div id="expense_chart">
+
+		</div>
+		<div class="flex row spread breakdown">
+			<div class="flex column">
+				<h2>Budget Breakdown</h2>
+				<span id="breakdown_budget">Allocation</span>
+				<span id="breakdown_used">Used</span>
+			</div>
+			<div class="flex column">
+				<h2>Needs</h2>
+				<span id="needs_budget"></span>
+				<span id="needs_budget_used"></span>
+			</div>
+			<div class="flex column">
+				<h2>Wants</h2>
+				<span id="wants_budget"></span>
+				<span id="wants_budget_used"></span>
+			</div>
+			<div class="flex column">
+				<h2>Savings</h2>
+				<span id="savings_budget"></span>
+				<span id="savings_budget_used"></span>
+			</div>
+		</div>
+		<div class="controls">
+			<input type="text" id="expense_name_input" placeholder="Expense Name">
+			<input type="number" id="amount_input" placeholder="Monthly Amount">
+			<select id="category_input">
+				<option value="need">Need</option>
+				<option value="want">Want</option>
+				<option value="savings">Savings</option>
+			</select>
+			
+			<button class="btn-primary" id="add_expense">Add Expense</button>
+		</div>
+		<div id="expense_list">
+
+		</div>
+
+	</div>
+
+    <style>
+		.controls{
+			display: flex;
+			flex-direction: row;
+			justify-content: flex-start;
+			align-items: center;
+			gap: 2rem;
+		}
+		.expense_body{
+			height: fit-content;
+			&>iframe{
+				height: 60vh;
+			}
+		}
+
+        .expense{
+			&>*{
+				width: 10rem;
+			}
+		}
+    </style>
+	<script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+    <script>
+        (function(){
+			let expenses = []
+			let p5js
+
+			function get_random_int(max){
+				return Math.floor(Math.random() * (max - 0 + 1) + 0);
+			}
+			sketch = function(sketch){
+				sketch.gx = 100;
+				sketch.canvasHeight = 200;
+				sketch.max_value = 0
+
+				sketch.objects = []
+
+				sketch.add_obj = (color, start, size) => {
+					let obj = {
+						color: color,
+						draw: sketch.draw_bar,
+						start: start,
+						size: size
+					}
+					sketch.objects.push(obj)
+					// console.log(sketch.objects);
+				}
+				sketch.get_max_value = () => {
+					sketch.objects.forEach(function(o){
+						if (o.size > sketch.max_value)
+							sketch.max_value = o.size
+					})
+				}
+
+				sketch.setup = () => {
+					let canvas = sketch.createCanvas(200, sketch.height);
+					canvas.parent('expense_chart');
+				};
+
+				sketch.draw = () => {
+					sketch.get_max_value()
+					sketch.background(0);
+					for (let o in sketch.objects){
+						let obj = sketch.objects[o]
+						obj.draw(obj.color, obj.start, obj.size)
+					}
+				};
+
+				sketch.draw_bar = (color, start, size) => {
+					sketch.fill(color.r, color.g, color.b, color.a);
+					sketch.rect(start, sketch.height, p5js.width/3, -(sketch.height*(size/sketch.max_value)))
+				}
+
+			};
+			function load_expense_data(data){
+				expenses = JSON.parse(localStorage.getItem('expenses'))
+			}
+			function save_expense_data(data){
+				localStorage.setItem('expenses', JSON.stringify(expenses))
+			}
+			function update_budget_chart(element){
+				p5js.objects = []
+				//calculations
+				total_income = JSON.parse(localStorage.getItem('monthly_income'))
+				needs_budget = total_income*.5
+				wants_budget = total_income*.3
+				savings_budget = total_income*.2
+				element.querySelector("#needs_budget").innerText = "$"+needs_budget.toFixed(2)
+				element.querySelector("#wants_budget").innerText = "$"+wants_budget.toFixed(2)
+				element.querySelector("#savings_budget").innerText = "$"+savings_budget.toFixed(2)
+				needs_use = 0
+				wants_use = 0
+				savings_use = 0
+				console.log(expenses);
+				expenses.forEach(expense => {
+					if (expense.category == "need")
+						needs_use += Number(expense.amount)
+					if (expense.category == "want")
+						wants_use += Number(expense.amount)
+					if (expense.category == "savings")
+						savings_use += Number(expense.amount)
+				})
+				// colors
+				get_red_channel = (budget, use) => {return Math.floor(255*(use/budget))}
+				get_green_channel = (budget, use) => {return Math.floor(255)}
+				get_blue_channel = (budget, use) => {return Math.floor(255)}
+				needs_budget_color = {r: get_red_channel(needs_budget, needs_use), g: get_green_channel(needs_budget, needs_use), b: get_blue_channel(needs_budget, needs_use), a:255} // {r: get_random_int(256), g: get_random_int(256), b: get_random_int(256), a:255}
+				needs_use_color = {r: needs_budget_color.r*.5, g: needs_budget_color.g*.5, b: needs_budget_color.b*.5, a:255}
+				wants_budget_color = {r: get_red_channel(wants_budget, wants_use), g: get_green_channel(wants_budget, wants_use), b: get_blue_channel(wants_budget, wants_use), a:255}
+				wants_use_color = {r: wants_budget_color.r*.5, g: wants_budget_color.g*.5, b: wants_budget_color.b*.5, a:255}
+				savings_budget_color = {r: get_red_channel(savings_budget, savings_use), g: get_green_channel(savings_budget, savings_use), b: get_blue_channel(savings_budget, savings_use), a:255}
+				savings_use_color = {r: savings_budget_color.r*.5, g: savings_budget_color.g*.5, b: savings_budget_color.b*.5, a:255}
+				// display
+				element.querySelector("#needs_budget_used").innerText = "$"+needs_use
+				element.querySelector("#wants_budget_used").innerText = "$"+wants_use
+				element.querySelector("#savings_budget_used").innerText = "$"+savings_use
+				p5js.add_obj(needs_budget_color, 0, needs_budget)
+				p5js.add_obj(wants_budget_color, p5js.width/3, wants_budget)
+				p5js.add_obj(savings_budget_color, p5js.width/3*2, savings_budget)
+				p5js.add_obj(needs_use_color, 0, needs_use)
+				p5js.add_obj(wants_use_color, p5js.width/3, wants_use)
+				p5js.add_obj(savings_use_color, p5js.width/3*2, savings_use)
+				p5js.draw()
+			}
+			function update_expense_list(element){
+				element.querySelector("#expense_list").innerHTML = ""
+				expenses.forEach(expense => {
+					let expense_el = document.createElement("div")
+					expense_el.classList.add("flex","row", "card", "spread", "expense")
+					let expense_name = document.createElement("div")
+					expense_name.classList.add("section-label")
+					expense_name.innerText = expense.name.length > 10 ? expense.name.slice(0, 10) + "..." : expense.name
+					expense_el.appendChild(expense_name)
+					let expense_amount = document.createElement("input")
+					expense_amount.type = "number"
+					expense_amount.value = expense.amount
+					expense_amount.onchange = () => {
+						expense.amount = expense_amount.value
+						update_expense_list(element)
+						update_budget_chart(element)
+						save_expense_data()
+					}
+					expense_el.appendChild(expense_amount)
+					let expense_category = document.createElement("div")
+					expense_category.classList.add(["category", expense.category])
+					expense_category.innerText = expense.category
+					expense_el.appendChild(expense_category)
+					let remove_expense = document.createElement("button")
+					remove_expense.classList.add("btn-danger")
+					remove_expense.innerText = "X"
+
+					remove_expense.onclick = () => {
+						remove_budget_expense(expense.name)
+						update_expense_list(element)
+						update_budget_chart(element)
+						save_expense_data()
+					}
+					expense_el.appendChild(remove_expense)
+					element.querySelector("#expense_list").appendChild(expense_el)
+				})
+			}
+			function calculate_monthly_expenses() {
+				let expenses = JSON.parse(localStorage.getItem("budget"));
+				console.log("expenses", expenses)
+				let monthly_expenses = 0;
+				expenses.forEach(expense => {
+					monthly_expenses += parseFloat(expense.amount);
+				});
+				console.log("monthly_expenses", monthly_expenses)
+				localStorage.setItem("monthly_expenses", monthly_expenses)
+			}
+			function add_budget_expense(data){
+				expenses.push(data)
+			}
+			function remove_budget_expense(name){
+				expenses = expenses.filter(expense => expense.name != name)
+			}
+            async function init(data){
+                const element = document.getElementById(`${data.id}`)
+				calculate_monthly_expenses()
+				element.querySelector("#add_expense").addEventListener("click", () => {
+					add_budget_expense({
+						name: element.querySelector("#expense_name_input").value,
+						amount: element.querySelector("#amount_input").value,
+						category: element.querySelector("#category_input").value
+					})
+					update_expense_list(element)
+					update_budget_chart(element)
+					save_expense_data()
+				})
+				load_expense_data()
+				update_expense_list(element)
+				p5js = new p5(sketch, "#budget_chart")
+				update_budget_chart(element)
+            }
+
+            window.componentRegistry.register("expenses", init)
+        })()
+    </script>
+</div>

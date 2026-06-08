@@ -1,11 +1,20 @@
 <div class="pipeline_container">
-    <div class="card pipeline_body">
-		<div class="controls flex row spread">
-			<input type="button" class="btn-secondary add_node" value="Music" id="music">
-			<input type="button" class="btn-secondary add_node" value="Art" id="portfolio_card_3d">
-			<input type="button" class="btn-secondary add_node" value="Games" id="games">
-		</div>
+    <div class="pipeline_body">
 		<div id="output_control"></div>
+		<div class="controls flex row spread">
+			<button class="btn-secondary tab" id="income">
+				<span>💰</span>
+				<span>Income</span>
+			</button>
+			<button class="btn-secondary tab" id="goals">
+				<span>🎯</span>
+				<span>Goals</span>
+			</button>
+			<button class="btn-secondary tab" id="expenses">
+				<span>📝</span>
+				<span>Expenses</span>
+			</button>
+		</div>
     </div>
     <style>
 		
@@ -23,6 +32,7 @@
 			padding: 1rem;
 			min-width: 50vw;
 			width: fit-content;
+			height: 100vh;
 			margin: auto auto;
 			display: flex;
 			flex-direction: column;
@@ -35,12 +45,15 @@
     		border-radius: var(--radius);
 			padding: 1rem;
 		}
-		#node_select{
-			width: fit;
+		.tab{
+			display: flex;
+			flex-direction: column;
+			font-size: var(--font_size_h2);
 		}
 		@media screen and (max-width: 1000px) {
 			.pipeline_body{
-				height: 50vh;
+				margin-top: 10rem;
+				height: 80vh;
 				width: 100%;
 			}
 		}
@@ -50,7 +63,7 @@
 			let status = null
 			let selected_format = null;
 
-			async function set_output(node){
+			async function set_tab(node){
 				let loadComponent, componentRegistry
 				await import("./scripts/util.js").then((module) => {
 					loadComponent = module.loadComponent;
@@ -61,23 +74,12 @@
 				await loadComponent(node, output_control)
 				data = {id: "output_control"}
 				switch (node) {
-					case "music":
-						data.music_url = localStorage.getItem("music_url")
-						break;
-					case "portfolio_card_3d":
-						data.model_path = localStorage.getItem("3d_model")
-						data.x = 0
-						data.y = 2
-						data.z = 5
-						data.immersive = "true"
-						data.canvas_width = "50vw"
-						data.canvas_height = "50vh"
-						data.title = "Mazdaspeed3"
-						data.description = "A 3D model of a Mazda Speed 3"
-						break;
-					case "games":
-						data.game_url = localStorage.getItem("game_url")
+					case "expenses":
+						break
+					case "goals":
 						
+						break;
+					case "income":
 						break;
 				}
 				componentRegistry.get(node)(data)
@@ -94,8 +96,8 @@
 			function select_random_tab(arr, element) {
 				const getRandomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
 				let tab = getRandomItem(arr);
-				set_output(tab)
-				element.querySelectorAll(".add_node").forEach(b => {
+				set_tab(tab)
+				element.querySelectorAll(".tab").forEach(b => {
 					b.classList.remove("active")
 					if (b.id == tab) {
 						b.classList.add("active")
@@ -103,23 +105,22 @@
 				})
 			}
 
+			
+
             function init(data){
                 const element = document.getElementById(`${data.id}`)
-				localStorage.setItem("music_url", data.music_url)
-				localStorage.setItem("3d_model", data.model_path)
-				localStorage.setItem("game_url", data.game_url)
-				element.querySelectorAll(".add_node").forEach(b => {
+				element.querySelectorAll(".tab").forEach(b => {
 					b.onclick = () => {
-						set_output(b.id)
+						set_tab(b.id)
 						b.classList.add("active")
 					}
 					b.onmouseout = () => {
 						b.classList.remove("active")
 					}
 				})
+			
+				select_random_tab(["goals"], element)
 				
-				
-				select_random_tab(["music", "portfolio_card_3d", "games"], element)
             }
 
             window.componentRegistry.register("pipeline", init)

@@ -14,8 +14,11 @@ if (config.debug) {
   
 }
 
-let data = [];
+await import("https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js").then(module => {
+  document.p5 = module.p5
+})
 
+let data = [];
 
 console.log(getCSVContents)
 

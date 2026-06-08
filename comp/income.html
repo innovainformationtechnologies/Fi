@@ -1,0 +1,154 @@
+<div class="income_container">
+    <div class="card income_body">
+		<h1 class="section-label">Update Your Monthly Income Sources</h1>
+		<div id="income_chart"></div>
+		<div class="controls">
+			<input type="text" id="source_name_input" placeholder="Source Name">
+			<input type="number" id="amount_input" placeholder="Monthly Amount">
+			<button class="btn-primary" id="add_income_source">Add Income</button>
+		</div>
+		<div id="income_list">
+
+		</div>
+	</div>
+
+    <style>
+		.basic_info{
+			display: flex;
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: flex-start;
+			padding: 1rem;
+			&>div{
+				flex: 1;
+				margin: 0 1rem;
+			}
+		}
+		
+		.income_body{
+			height: 100%;
+
+		}
+		@media screen and (max-width: 1000px) {
+			.income_body{
+			}
+		}
+    </style>
+	<script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+    <script>
+        (function(){
+			let incomes = []
+			function get_random_int(max){
+				return Math.floor(Math.random() * (max - 0 + 1) + 0);
+			}
+			sketch = (sketch) => {
+				let x = 100;
+				let y = 100;
+
+				sketch.objects = []
+
+				sketch.add_obj = (color, start, size) => {
+					let obj = {
+						color: color,
+						draw: sketch.draw_slice,
+						start: start,
+						size: size
+					}
+					//console.log(obj);
+					sketch.objects.push(obj)
+				}
+
+				sketch.setup = () => {
+				let canvas = sketch.createCanvas(200, 200);
+				canvas.parent('display');
+				};
+
+				sketch.draw = () => {
+					sketch.background(0);
+					sketch.fill(255);
+					for (let o in sketch.objects){
+						let obj = sketch.objects[o]
+						obj.draw(obj.color, obj.start, obj.size)
+					}
+						
+				};
+
+				sketch.draw_slice = (color, start, size) => {
+					sketch.fill(color.r, color.g, color.b);
+					sketch.arc(x, y, 100, 100, start, size)
+				}
+			};
+
+
+			function load_income_data(data){
+				incomes = JSON.parse(localStorage.getItem("income"))
+			}
+			function save_income_data(data){
+				localStorage.setItem("income", JSON.stringify(incomes))
+			}
+			function update_income_list(element){
+				element.querySelector("#income_list").innerHTML = ""
+				incomes.forEach(income => {
+					let income_el = document.createElement("div")
+					income_el.classList.add("flex", "row", "card", "spread", "goal")
+					let income_name = document.createElement("span")
+					income_name.classList.add("section-label")
+					income_name.innerText = income.name
+					income_el.appendChild(income_name)
+					let income_amount = document.createElement("input")
+					income_amount.type = "number"
+					income_amount.value = income.amount
+					income_amount.addEventListener("change", () => {
+						income.amount = income_amount.value
+						save_income_data()
+						update_income_chart()
+						update_income_list(element)
+					})
+					let remove_income = document.createElement("button")
+					remove_income.classList.add("btn-danger")
+					remove_income.innerText = "X"
+					remove_income.addEventListener("click", () => {
+						incomes.splice(incomes.indexOf(income), 1)
+						save_income_data()
+						update_income_chart()
+						update_income_list(element)
+					})
+					income_el.appendChild(income_amount)
+					income_el.appendChild(remove_income)
+					element.querySelector("#income_list").appendChild(income_el)
+				})
+			}
+			function update_income_chart(){
+				incomes.forEach(income => {
+					let color = {
+						r: Math.floor(Math.random() * 255),
+						g: Math.floor(Math.random() * 255),
+						b: Math.floor(Math.random() * 255)
+					}
+					sketch.add_obj(color, 0, income.amount)
+				})
+			}
+			function add_income_source(data){
+				incomes.push(data)
+			}
+            function init(data){
+				let element = document.querySelector(`#${data.id}`)
+				element.querySelector("#add_income_source").addEventListener("click", () => {
+					add_income_source({
+						name: element.querySelector("#source_name_input").value,
+						amount: element.querySelector("#amount_input").value
+					})
+					update_income_list(element)
+					save_income_data()
+				})
+
+				load_income_data()
+				update_income_list(element)
+	
+				let p5 = new p5(sketch)
+            }
+
+            window.componentRegistry.register("income", init)
+        })()
+    </script>
+</div>

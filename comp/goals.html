@@ -1,0 +1,211 @@
+<div class="goals_container">
+    <div class="card goals_body">
+		<h1 class="section-label">Your Monthly Totals</h1>
+		<div id="totals" class="flex row spread">
+			<div id="total_income">
+				<h2>Total Income</h2>
+				<span id="total_income_amount"></span>
+			</div>
+			<div id="total_expenses">
+				<h2 class="">Total Expenses</h2>
+				<span id="total_expenses_amount"></span>
+			</div>
+		</div>
+		<h1 class="section-label">Track Your Goals For the Month</h1>
+		<div class="controls">
+			<select id="expense_selector"></select>
+			<input type="number" id="progress_input" placeholder="Progress">
+			<button class="btn-primary" id="add_goal">Add Goal</button>
+		</div>
+		<div id="goals_list">
+			
+		</div>
+	</div>
+
+    <style>
+		.basic_info{
+			display: flex;
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: flex-start;
+			padding: 1rem;
+			&>div{
+				flex: 1;
+				margin: 0 1rem;
+			}
+		}
+		.controls{
+			display: flex;
+			flex-direction: row;
+			justify-content: flex-start;
+			align-items: center;
+			gap: 2rem;
+		}
+		.current_segment_body{
+			padding: 1rem;
+		}
+        .goal{
+			&>*{
+				width: 10rem;
+				height: auto;
+				object-fit: cover;
+				border-radius: 1rem;
+			}
+			&>input{
+				width: 10rem !important;
+				height: auto;
+				object-fit: cover;
+				border-radius: 1rem;
+			}
+
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.js">
+        (function(){
+			let needs = []
+			let goals = []
+			let expenses = []
+			function save_goals(){
+				localStorage.setItem('goals', JSON.stringify(goals))
+			}
+			function parse_budget(){
+				let budget = JSON.parse(localStorage.getItem('expenses'))
+				console.log(budget)
+				budget.forEach((need) => {
+					if (need.category == "need"){
+						needs.push(
+							{
+								name: need.name,
+								amount: need.amount,
+								progress: 0,
+								achieved: false,
+								need: true
+							}
+						)
+					}
+					else{
+						expenses.push(
+							{
+								name: need.name,
+								amount: need.amount,
+								progress: 0,
+								achieved: false,
+								need: false
+							}
+						)
+					}
+				})
+			}
+			async function load_goals(){
+				goals = JSON.parse(localStorage.getItem('goals')) || []
+				console.log(needs)
+				console.log(goals)
+				// add needs to goals if they don't exist
+				needs.forEach(need => {
+					if (!goals.find(goal => goal.name == need.name)){
+						add_goal(need.name, need.amount)
+					}
+				})
+				
+			}
+			function update_goals_list(element){
+				element.querySelector("#goals_list").innerHTML = ""
+				goals.forEach(goal => {
+					console.log(goal)
+					let goal_el = document.createElement("div")
+					goal_el.classList.add("flex", "row", "card", "spread", "goal")
+					let checkbox_el = document.createElement("input")
+					checkbox_el.type = "checkbox"
+					checkbox_el.checked = goal.achieved
+					checkbox_el.addEventListener("change", function(){
+						goal.achieved = checkbox_el.checked
+						save_goals()
+					})
+					goal_el.appendChild(checkbox_el)
+					let goal_name = document.createElement("span")
+					goal_name.innerText = goal.name
+					goal_el.appendChild(goal_name)
+					let goal_amount = document.createElement("span")
+					goal_amount.innerText = "$"+goal.amount
+					goal_el.appendChild(goal_amount)
+					let goal_progress = document.createElement("input")
+					goal_progress.type = "text"
+					goal_progress.value = goal.progress
+					goal_el.appendChild(goal_progress)
+					goal_progress.addEventListener("change", function(){
+						goal.progress = goal_progress.value
+					})
+					if (goal.need == true){
+						element.appendChild(goal_el)
+						return
+					}
+					let remove_button = document.createElement("button")
+					remove_button.classList.add("btn-primary", "btn-danger")
+					remove_button.innerHTML = "X"
+					remove_button.addEventListener("click", function(){
+						goals.splice(goals.indexOf(goal), 1)
+						save_goals()
+						update_goals_list(element)
+					})
+					goal_el.appendChild(remove_button)
+					element.querySelector("#goals_list").appendChild(goal_el)
+				})
+			}
+			function update_goal_selector(){
+				let expense_selector = document.querySelector("#expense_selector")
+				expense_selector.innerHTML = ""
+				expenses.forEach(expense => {
+					let option = document.createElement("option")
+					option.value = expense.name
+					option.innerText = expense.name
+					expense_selector.appendChild(option)
+				})
+			}
+			function add_goal(name, amount=0){
+				goal = {
+					name: name,
+					amount: amount,
+					progress: 0,
+					achieved: false
+				}
+				goals.push(goal)
+			}
+
+			function calculate_monthly_income(element) {
+				let incomes = JSON.parse(localStorage.getItem("income"));
+				console.log("incomes", incomes)
+				let monthly_income = 0;
+				incomes.forEach(income => {
+					monthly_income += parseFloat(income.amount);
+				});
+				console.log("monthly_income", monthly_income)
+				localStorage.setItem("monthly_income", monthly_income)
+				element.querySelector("#total_income_amount").innerText = "$"+monthly_income
+			}
+
+			function calculate_monthly_expenses(element) {
+				let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+				console.log("expenses", expenses)
+				let monthly_expenses = 0;
+				expenses.forEach(expense => {
+					monthly_expenses += parseFloat(expense.amount);
+				});
+				console.log("monthly_expenses", monthly_expenses)
+				localStorage.setItem("monthly_expenses", monthly_expenses)
+				element.querySelector("#total_expenses_amount").innerText = "$"+monthly_expenses
+			}
+
+            function init(data){
+                const element = document.getElementById(`${data.id}`)
+				calculate_monthly_expenses(element)
+				calculate_monthly_income(element)
+				update_goal_selector()
+				parse_budget()
+				load_goals()
+				update_goals_list(element)
+            }
+
+            window.componentRegistry.register("goals", init)
+        })()
+    </script>
+</div>
