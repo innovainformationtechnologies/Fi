@@ -131,7 +131,7 @@
 			function add_income_source(data){
 				incomes.push(data)
 			}
-            function init(data){
+            async function init(data){
 				let element = document.querySelector(`#${data.id}`)
 				element.querySelector("#add_income_source").addEventListener("click", () => {
 					add_income_source({

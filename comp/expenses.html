@@ -104,7 +104,7 @@
 
 				sketch.draw = () => {
 					sketch.get_max_value()
-					sketch.background(0);
+					sketch.background(p5js.color(0, 0, 0, 0));
 					for (let o in sketch.objects){
 						let obj = sketch.objects[o]
 						obj.draw(obj.color, obj.start, obj.size)
@@ -147,8 +147,8 @@
 				})
 				// colors
 				get_red_channel = (budget, use) => {return Math.floor(255*(use/budget))}
-				get_green_channel = (budget, use) => {return Math.floor(255)}
-				get_blue_channel = (budget, use) => {return Math.floor(255)}
+				get_green_channel = (budget, use) => {return get_random_int(256)*1.1/(use/budget)}
+				get_blue_channel = (budget, use) => {return get_random_int(256)*1/(use/budget)}
 				needs_budget_color = {r: get_red_channel(needs_budget, needs_use), g: get_green_channel(needs_budget, needs_use), b: get_blue_channel(needs_budget, needs_use), a:255} // {r: get_random_int(256), g: get_random_int(256), b: get_random_int(256), a:255}
 				needs_use_color = {r: needs_budget_color.r*.5, g: needs_budget_color.g*.5, b: needs_budget_color.b*.5, a:255}
 				wants_budget_color = {r: get_red_channel(wants_budget, wants_use), g: get_green_channel(wants_budget, wants_use), b: get_blue_channel(wants_budget, wants_use), a:255}
