@@ -37,6 +37,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
     <script>
         (function(){
+			let p5js
 			let incomes = []
 			function get_random_int(max){
 				return Math.floor(Math.random() * (max - 0 + 1) + 0);
@@ -60,7 +61,7 @@
 
 				sketch.setup = () => {
 				let canvas = sketch.createCanvas(200, 200);
-				canvas.parent('display');
+				canvas.parent('#income_chart');
 				};
 
 				sketch.draw = () => {
@@ -125,7 +126,9 @@
 						g: Math.floor(Math.random() * 255),
 						b: Math.floor(Math.random() * 255)
 					}
-					sketch.add_obj(color, 0, income.amount)
+					let start = 360*(incomes.indexOf(income)/incomes.length)
+					let size = 360/incomes.length * income.amount
+					sketch.add_obj(color, start, size)
 				})
 			}
 			function add_income_source(data){
@@ -140,12 +143,14 @@
 					})
 					update_income_list(element)
 					save_income_data()
+					update_income_chart()
 				})
 
 				load_income_data()
 				update_income_list(element)
+				update_income_chart()
 	
-				let p5 = new p5(sketch)
+				p5js = new p5(sketch)
             }
 
             window.componentRegistry.register("income", init)
