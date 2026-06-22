@@ -43,7 +43,9 @@
 			
             function init(data){
                 const element = document.getElementById(`${data.id}`)
-				
+				element.querySelector("#donate").addEventListener("click", () => {
+					window.open(data.donate_url, "_blank")
+				})
             }
 
             window.componentRegistry.register("header", init)
