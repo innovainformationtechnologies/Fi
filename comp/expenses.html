@@ -1,7 +1,7 @@
 <div class="expense_container">
     <div class="card expense_body">
 		<h1 class="section-label">Calculate Your Monthly Budget</h1>
-		<div id="expense_chart">
+		<div id="expense_chart" class="flex row center">
 
 		</div>
 		<div class="flex row spread breakdown">
@@ -64,7 +64,6 @@
 			}
 		}
     </style>
-	<script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
     <script>
         (function(){
 			let expenses = []
@@ -73,7 +72,7 @@
 			function get_random_int(max){
 				return Math.floor(Math.random() * (max - 0 + 1) + 0);
 			}
-			sketch = function(sketch){
+			let p5sketch = function(sketch){
 				sketch.gx = 100;
 				sketch.canvasHeight = 200;
 				sketch.max_value = 0
@@ -235,7 +234,7 @@
 				})
 				load_expense_data()
 				update_expense_list(element)
-				p5js = new p5(sketch, "#budget_chart")
+				p5js = new p5(p5sketch, "#budget_chart")
 				update_budget_chart(element)
             }
 

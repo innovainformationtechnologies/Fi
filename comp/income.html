@@ -1,7 +1,7 @@
 <div class="income_container">
     <div class="card income_body">
 		<h1 class="section-label">Update Your Monthly Income Sources</h1>
-		<div id="income_chart"></div>
+		<div id="income_chart" class="flex row center"></div>
 		<div class="controls">
 			<input type="text" id="source_name_input" placeholder="Source Name">
 			<input type="number" id="amount_input" placeholder="Monthly Amount">
@@ -27,22 +27,21 @@
 		
 		.income_body{
 			height: 100%;
-
 		}
 		@media screen and (max-width: 1000px) {
 			.income_body{
 			}
 		}
-    </style>
-	<script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+		</style>
     <script>
-        (function(){
+		(function(){
 			let p5js
 			let incomes = []
+			let monthly_income = localStorage.getItem("monthly_income")
 			function get_random_int(max){
 				return Math.floor(Math.random() * (max - 0 + 1) + 0);
 			}
-			sketch = (sketch) => {
+			let p5sketch = function(sketch){
 				let x = 100;
 				let y = 100;
 
@@ -65,7 +64,7 @@
 				};
 
 				sketch.draw = () => {
-					sketch.background(0);
+					sketch.background(0,0,0,0);
 					sketch.fill(255);
 					for (let o in sketch.objects){
 						let obj = sketch.objects[o]
@@ -75,8 +74,11 @@
 				};
 
 				sketch.draw_slice = (color, start, size) => {
-					sketch.fill(color.r, color.g, color.b);
+					sketch.push()
+					sketch.fill(color.r, color.g, color.b, color.a);
 					sketch.arc(x, y, 100, 100, start, size)
+					// sketch.rotate(p5js.PI/2);
+					sketch.pop()
 				}
 			};
 
@@ -102,8 +104,8 @@
 					income_amount.addEventListener("change", () => {
 						income.amount = income_amount.value
 						save_income_data()
-						update_income_chart()
 						update_income_list(element)
+						update_income_chart()
 					})
 					let remove_income = document.createElement("button")
 					remove_income.classList.add("btn-danger")
@@ -120,20 +122,26 @@
 				})
 			}
 			function update_income_chart(){
+				let start = 0
 				incomes.forEach(income => {
 					let color = {
 						r: Math.floor(Math.random() * 255),
 						g: Math.floor(Math.random() * 255),
-						b: Math.floor(Math.random() * 255)
+						b: Math.floor(Math.random() * 255),
+						a: 255
 					}
-					let start = 360*(incomes.indexOf(income)/incomes.length)
-					let size = 360/incomes.length * income.amount
-					sketch.add_obj(color, start, size)
+					let percent = (income.amount / monthly_income)
+					let size = p5js.radians(360*percent)
+					console.log("pie ", start, percent, size)
+					p5js.add_obj(color, start, start+size)
+					start += size
 				})
+				p5js.draw()
 			}
 			function add_income_source(data){
 				incomes.push(data)
 			}
+
             async function init(data){
 				let element = document.querySelector(`#${data.id}`)
 				element.querySelector("#add_income_source").addEventListener("click", () => {
@@ -148,9 +156,9 @@
 
 				load_income_data()
 				update_income_list(element)
+				p5js = new p5(p5sketch, "#income_chart") // fix this
+				
 				update_income_chart()
-	
-				p5js = new p5(sketch, "#income_chart") // fix this
             }
 
             window.componentRegistry.register("income", init)
