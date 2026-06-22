@@ -71,6 +71,9 @@
 			function parse_budget(){
 				let budget = JSON.parse(localStorage.getItem('expenses'))
 				console.log(budget)
+				if  (!budget) {
+					budget = []
+				}
 				budget.forEach((need) => {
 					if (need.category == "need"){
 						needs.push(
