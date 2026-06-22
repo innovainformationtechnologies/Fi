@@ -71,6 +71,9 @@
 			function parse_budget(){
 				let budget = JSON.parse(localStorage.getItem('expenses'))
 				console.log(budget)
+				if  (!budget) {
+					budget = []
+				}
 				budget.forEach((need) => {
 					if (need.category == "need"){
 						needs.push(
@@ -190,6 +193,10 @@
 
 			function calculate_monthly_expenses(element) {
 				let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+				if (!expenses){
+					localStorage.setItem("monthly_expenses", 0)
+					return
+				}
 				console.log("expenses", expenses)
 				let monthly_expenses = 0;
 				expenses.forEach(expense => {
