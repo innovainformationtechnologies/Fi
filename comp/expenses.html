@@ -205,6 +205,10 @@
 			}
 			function calculate_monthly_expenses() {
 				let expenses = JSON.parse(localStorage.getItem("budget"));
+				if (!expenses){
+					localStorage.setItem("monthly_expenses", 0)
+					return
+				}
 				console.log("expenses", expenses)
 				let monthly_expenses = 0;
 				expenses.forEach(expense => {
